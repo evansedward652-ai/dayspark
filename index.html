@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7657e8">
+<meta name="description" content="DaySpark daily tasks and personal goals organizer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>DaySpark — Daily Organizer</title>
+<style>
+:root{--ink:#28243b;--muted:#77738a;--bg:#f7f5ff;--card:#fff;--purple:#7657e8;--pink:#ff719b;--orange:#ffb454;--green:#27b889;--line:#ece8f6;--shadow:0 8px 28px #39246c12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#7657e8,#a66ae9 65%,#f17eb0);color:white;padding:22px 18px 26px;border-radius:0 0 28px 28px}
+.top{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:25px;font-weight:850;letter-spacing:-.7px}.tag{font-size:13px;opacity:.9}
+.install{border:1px solid #ffffff70;background:#ffffff20;color:white;border-radius:13px;padding:9px 12px;font-weight:700}
+main{max-width:760px;margin:-8px auto 90px;padding:0 15px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:14px 0 12px;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{border:0;border-radius:13px;padding:10px 14px;background:#ece8fa;color:#5c527c;font-weight:750;white-space:nowrap}
+.tabs button.active{background:var(--purple);color:white}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;margin:10px 0;box-shadow:var(--shadow)}
+h1,h2,h3,p{margin-top:0}h2{font-size:19px;margin-bottom:12px}h3{font-size:16px;margin:0}
+.date{font-size:13px;opacity:.9;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.stat{background:#ffffff25;border:1px solid #ffffff35;border-radius:16px;padding:12px}
+.stat strong{display:block;font-size:25px}.stat span{font-size:12px;opacity:.9}
+.progress{height:10px;border-radius:99px;background:#eeeaf8;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27b889,#8adfba);border-radius:99px;transition:width .2s}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.section-title small{color:var(--muted)}
+.task{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}.task input{width:21px;height:21px;accent-color:var(--green);flex:none}
+.task .name{flex:1;overflow-wrap:anywhere}.task.done .name{text-decoration:line-through;color:#999}
+.delete{border:0;background:#fff0f4;color:#ce5578;border-radius:10px;padding:7px 9px}
+form{display:grid;gap:10px}input[type=text],input[type=date],input[type=time],select,textarea{width:100%;border:1px solid #ded8ee;background:#fff;border-radius:12px;padding:12px;font:inherit;color:var(--ink)}
+button.primary{border:0;background:var(--purple);color:white;border-radius:12px;padding:12px 15px;font:700 15px inherit;cursor:pointer}
+button.secondary{border:1px solid #ded8ee;background:white;color:var(--ink);border-radius:12px;padding:10px 13px;font-weight:700}
+.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.row .grow{flex:1}
+.goal{border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0}
+.goal-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.goal .progress i{background:linear-gradient(90deg,#ff719b,#ffb454)}
+.goal-actions{display:flex;gap:8px;flex-wrap:wrap}.goal-actions button{font-size:13px}
+.muted{color:var(--muted);font-size:13px}.empty{color:var(--muted);text-align:center;padding:20px 5px}
+.report-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.note{background:#fff7e8;border:1px solid #ffe5b7;color:#79521d;padding:12px;border-radius:13px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.hidden{display:none!important}
+@media(min-width:600px){header{padding:26px 24px 32px}.stats{max-width:460px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">☀️ DaySpark</div><div class="tag">Your day, your way!</div></div><button class="install" id="installBtn">Install app</button></div>
+<div class="top" style="margin-top:18px;display:block"><div style="font-size:20px;font-weight:800">Make today count! ✨</div><div class="date" id="todayLabel"></div>
+<div class="stats"><div class="stat"><strong id="percent">0%</strong><span>Completed</span></div><div class="stat"><strong id="doneCount">0</strong><span>Done</span></div><div class="stat"><strong id="totalCount">0</strong><span>Tasks</span></div></div></div></header>
+<main>
+<nav class="tabs" aria-label="Main navigation"><button class="active" data-tab="today">Today</button><button data-tab="goals">Goals</button><button data-tab="history">History</button><button data-tab="reminders">Reminders</button></nav>
+<section id="today" class="view">
+<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Today's progress</h2><strong id="progressLabel">0%</strong></div><div class="progress"><i id="progressBar"></i></div><div class="muted" id="progressText">Let's get started!</div></div>
+<div id="taskSections"></div>
+<div class="panel"><h2>Add a daily task</h2><form id="taskForm"><input id="taskName" type="text" maxlength="100" placeholder="What do you need to do?" required><div class="row"><select id="taskPeriod" class="grow"><option>Morning</option><option>Afternoon</option><option>Evening</option></select><select id="taskPriority" class="grow"><option>Normal priority</option><option>High priority</option><option>Low priority</option></select></div><button class="primary">＋ Add task</button></form></div>
+</section>
+<section id="goals" class="view hidden">
+<div class="panel"><h2>🎯 Personal goals</h2><p class="muted">Turn big plans into small steps. Update your progress whenever you move forward.</p><div id="goalList"></div></div>
+<div class="panel"><h2>Add a goal</h2><form id="goalForm"><input id="goalName" type="text" maxlength="100" placeholder="What do you want to achieve?" required><div class="row"><input id="goalDate" type="date" aria-label="Target date" class="grow"><button class="primary">Add goal</button></div></form></div>
+</section>
+<section id="history" class="view hidden">
+<div class="panel"><h2>📅 History & reports</h2><p class="muted">Your daily results are saved on this device.</p><div id="historySummary"></div><div id="historyList"></div></div>
+</section>
+<section id="reminders" class="view hidden">
+<div class="panel"><h2>🔔 Daily reminders</h2><p class="muted">Choose a time to be reminded to check your tasks. Notifications require permission from your browser.</p>
+<form id="reminderForm"><label><input id="reminderEnabled" type="checkbox" checked> Enable daily reminder</label><label for="reminderTime">Reminder time</label><input id="reminderTime" type="time" value="08:00"><button class="primary">Save reminder settings</button></form>
+<div style="height:12px"></div><button class="secondary" id="testNotification">Send test notification</button><p class="muted" id="reminderStatus" style="margin-top:12px"></p>
+<div class="note">Reminder note: browser reminders can be shown while DaySpark is open. Reliable reminders when the app is closed require a push-notification service, which is not included in this offline starter version.</div>
+</div></section>
+<footer>DaySpark · Your progress belongs to you. Data is stored on this device.</footer>
+</main>
+<script>
+const KEY='dayspark-v1';
+const defaults=[
+{id:1,name:'Make my bed',period:'Morning',priority:'Normal priority',done:false},
+{id:2,name:'Drink water',period:'Morning',priority:'Normal priority',done:false},
+{id:3,name:"Review today's priorities",period:'Morning',priority:'High priority',done:false},
+{id:4,name:'Handle important tasks',period:'Afternoon',priority:'High priority',done:false},
+{id:5,name:'Exercise or take a walk',period:'Afternoon',priority:'Normal priority',done:false},
+{id:6,name:'Tidy up',period:'Evening',priority:'Normal priority',done:false},
+{id:7,name:"Plan tomorrow",period:'Evening',priority:'Low priority',done:false}
+];
+let state=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.days&&x.goals)return x}catch(e){}return {days:{},goals:[],reminder:{enabled:true,time:'08:00'}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function day(){const k=dateKey();if(!state.days[k])state.days[k]=defaults.map(x=>({...x}));return state.days[k]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const tasks=day(),done=tasks.filter(t=>t.done).length,p=tasks.length?Math.round(done/tasks.length*100):0;
+ document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ ['percent','progressLabel'].forEach(id=>document.getElementById(id).textContent=p+'%');
+ document.getElementById('doneCount').textContent=done;document.getElementById('totalCount').textContent=tasks.length;
+ document.getElementById('progressBar').style.width=p+'%';
+ document.getElementById('progressText').textContent=p===100?'Amazing! You completed everything today 🎉':`${tasks.length-done} task${tasks.length-done===1?'':'s'} left. One step at a time!`;
+ const host=document.getElementById('taskSections');host.innerHTML='';
+ ['Morning','Afternoon','Evening'].forEach((period,i)=>{
+  const section=document.createElement('div');section.innerHTML=`<div class="section-title"><h2>${['☀️','🌤️','🌙'][i]} ${period}</h2><small>${tasks.filter(t=>t.period===period&&t.done).length}/${tasks.filter(t=>t.period===period).length} done</small></div>`;
+  const panel=document.createElement('div');panel.className='panel';const list=tasks.filter(t=>t.period===period);
+  if(!list.length)panel.innerHTML='<div class="empty">No tasks yet. Add one below!</div>';
+  list.forEach(t=>{const el=document.createElement('div');el.className='task'+(t.done?' done':'');el.innerHTML=`<input type="checkbox" ${t.done?'checked':''} aria-label="Complete ${esc(t.name)}"><span class="name">${esc(t.name)} <span class="muted">${t.priority==='High priority'?' · 🔥 High priority':''}</span></span><button class="delete" aria-label="Delete task">✕</button>`;el.querySelector('input').addEventListener('change',e=>{t.done=e.target.checked;save();render()});el.querySelector('button').addEventListener('click',()=>{if(confirm('Delete this task?')){const a=day();a.splice(a.findIndex(x=>x.id===t.id),1);save();render()}});panel.append(el)});
+  section.append(panel);host.append(section);
+ });
+ renderGoals();renderHistory();
+}
+function renderGoals(){const host=document.getElementById('goalList');host.innerHTML='';if(!state.goals.length){host.innerHTML='<div class="empty">Your goals will appear here. Add your first goal below!</div>';return}
+ state.goals.forEach(g=>{const el=document.createElement('div');el.className='goal';el.innerHTML=`<div class="goal-head"><strong>${esc(g.name)}</strong><strong>${g.progress}%</strong></div><div class="muted">${g.target?'Target: '+esc(g.target):'No target date'}</div><div class="progress"><i style="width:${g.progress}%"></i></div><div class="goal-actions"><button class="secondary" data-step="-10">−10%</button><button class="secondary" data-step="10">+10%</button><button class="secondary" data-step="25">+25%</button><button class="delete" data-delete="1">Delete</button></div>`;el.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{g.progress=Math.max(0,Math.min(100,g.progress+Number(b.dataset.step)));save();renderGoals()}));el.querySelector('[data-delete]').addEventListener('click',()=>{if(confirm('Delete this goal?')){state.goals=state.goals.filter(x=>x.id!==g.id);save();renderGoals()}});host.append(el)})}
+function renderHistory(){const keys=Object.keys(state.days).sort().reverse();const host=document.getElementById('historyList');host.innerHTML='';let total=0,complete=0;keys.forEach(k=>{const a=state.days[k],d=a.filter(x=>x.done).length;total+=a.length;complete+=d;const row=document.createElement('div');row.className='report-row';row.innerHTML=`<span>${new Date(k+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><strong>${a.length?Math.round(d/a.length*100):0}% · ${d}/${a.length}</strong>`;host.append(row)});document.getElementById('historySummary').innerHTML=`<div class="stats" style="margin:0 0 12px"><div class="stat" style="background:#f0ebff;color:#4d3c8d"><strong>${keys.length}</strong><span>Days tracked</span></div><div class="stat" style="background:#e8faf3;color:#17684d"><strong>${complete}</strong><span>Tasks done</span></div><div class="stat" style="background:#fff2e5;color:#875018"><strong>${total?Math.round(complete/total*100):0}%</strong><span>Overall rate</span></div></div>`;if(!keys.length)host.innerHTML='<div class="empty">Your daily history will build as you use DaySpark.</div>'}
+document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('taskName').value.trim();if(!name)return;day().push({id:Date.now(),name,period:document.getElementById('taskPeriod').value,priority:document.getElementById('taskPriority').value,done:false});save();e.target.reset();render()});
+document.getElementById('goalForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('goalName').value.trim();if(!name)return;state.goals.push({id:Date.now(),name,target:document.getElementById('goalDate').value,progress:0});save();e.target.reset();renderGoals()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='history')renderHistory()}));
+function loadReminder(){document.getElementById('reminderEnabled').checked=state.reminder.enabled;document.getElementById('reminderTime').value=state.reminder.time}
+document.getElementById('reminderForm').addEventListener('submit',e=>{e.preventDefault();state.reminder={enabled:document.getElementById('reminderEnabled').checked,time:document.getElementById('reminderTime').value};save();document.getElementById('reminderStatus').textContent='Reminder preferences saved on this device.';scheduleReminder()});
+async function notify(title,body){if(!('Notification'in window)){alert(body);return}if(Notification.permission==='default'){const p=await Notification.requestPermission();if(p!=='granted'){document.getElementById('reminderStatus').textContent='Notifications were not enabled.';return}}if(Notification.permission==='granted')new Notification(title,{body,icon:'icon.svg'})}
+document.getElementById('testNotification').addEventListener('click',()=>notify('DaySpark ☀️',"A little reminder: check today's tasks and goals!"));
+let reminderTimer;
+function scheduleReminder(){clearTimeout(reminderTimer);if(!state.reminder.enabled)return;const [h,m]=state.reminder.time.split(':').map(Number);const now=new Date(),next=new Date();next.setHours(h,m,0,0);if(next<=now)next.setDate(next.getDate()+1);reminderTimer=setTimeout(()=>{notify('DaySpark ☀️',"Time to check your daily tasks and goals!");scheduleReminder()},next-now)}
+let deferredPrompt=null;const installBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.textContent='Install app'});installBtn.addEventListener('click',async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}else alert('To install: open this site in Chrome, tap ⋮, then choose “Install app” or “Add to Home screen”.')});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+loadReminder();render();scheduleReminder();
+</script>
+</body></html>
