@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "DaySpark — Daily Organizer",
+  "short_name": "DaySpark",
+  "description": "Daily tasks, personal goals, history and reminders.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ff",
+  "theme_color": "#7657e8",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
